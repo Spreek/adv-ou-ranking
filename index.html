@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ADV OU strength ranking</title>
+<meta name="claude:search" content="A ranking of 206 Pokemon in ADV OU (Gen 3 OU) by how much each one helps or hurts a team, measured in a bot's own games. A crowd of Gen 3 sprites stands along a score line, above a table that sorts, searches and filters by human usage. Similar to a viability ranking or tier list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="206 ADV OU Pokemon ranked by how much each one helps or hurts a team, from a bot's own games.">
+<meta property="og:title" content="ADV OU strength ranking">
+<meta property="og:description" content="206 ADV OU Pokemon ranked by how much each one helps or hurts a team, from a bot's own games.">
+<meta property="og:image" content="https://spreek.github.io/adv-ou-ranking/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161d);--ink:light-dark(#171a24,#eef0f6);--soft:light-dark(#5a6072,#a9b0c3);--line:light-dark(#dfe2ea,#2c303d);--sky:light-dark(#8fd3f7,#33508f);--grass:light-dark(#69b85a,#2f6f47);--grassink:light-dark(#0e2a0b,#eaf7e6);--skyink:light-dark(#0b2036,#fff);--up:light-dark(#1f4fd0,#7f9fff);--down:light-dark(#cc1f3a,#ff7587);--hit:light-dark(#fff0b8,#4a4320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1{font-family:"Pixelify Sans",Rubik,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+p{margin:0;max-width:66ch}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--sky);color:var(--skyink);padding-top:clamp(24px,4vw,44px)}
+header p{margin-top:10px;font-size:17px;text-wrap:balance}
+#crowd{position:relative;margin-top:14px}
+#crowd a{position:absolute;display:block}
+#crowd a:hover,#crowd a:focus-visible{z-index:9;transform:scale(1.7);transform-origin:50% 100%;outline:0}
+#tip{position:absolute;z-index:10;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;padding:3px 9px;border-radius:4px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
+.ground{background:var(--grass);color:var(--grassink)}
+#axis{position:relative;height:34px;font-size:14px;font-weight:600}
+#axis span{position:absolute;top:6px;transform:translateX(-50%)}
+.sp{display:inline-block;width:var(--z);height:var(--z);background:url(sprites.png) calc(var(--x)*-1*var(--z)) calc(var(--y)*-1*var(--z))/calc(16*var(--z)) calc(13*var(--z)) no-repeat;flex:none}
+main{padding-block:28px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+input,button{font:inherit;color:inherit}
+input{height:44px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);padding:0 12px;flex:1 1 200px;max-width:320px}
+.seg{display:flex;border:1.5px solid var(--soft);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;height:41px;padding:0 14px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--soft)}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:is(input,button,a):focus-visible{outline:3px solid var(--up);outline-offset:2px}
+#n{color:var(--soft);font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead{position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:0 2px var(--ink)}
+th{padding:0;text-align:right;font-weight:600;font-size:15px}
+th button{border:0;background:none;min-height:44px;padding:4px 8px;cursor:pointer;font-weight:600;width:100%;text-align:inherit}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] button::after{content:" ▴"}
+td{border-bottom:1px solid var(--line);padding:2px 8px;text-align:right}
+td:first-child{color:var(--soft);width:3.4em}
+.nm{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px;--z:64px}
+.sc{display:flex;align-items:center;gap:10px}
+.sc b{width:3.1em;text-align:right;font-weight:600;font-size:17px}
+.tr{position:relative;flex:1;height:16px;min-width:90px}
+.tr::before{content:"";position:absolute;left:var(--o);top:-7px;bottom:-7px;width:1px;background:var(--soft)}
+.tr i{position:absolute;top:0;bottom:0;border-radius:2px}
+tr:target td,tr.on td{background:var(--hit)}
+.none{padding:32px 8px;color:var(--soft)}
+footer{color:var(--soft);font-size:14px;margin-top:32px}
+@media(max-width:760px){
+ thead tr{display:flex;flex-wrap:wrap;column-gap:6px}thead,tbody{display:block}table{display:block}
+ thead{position:static;box-shadow:none}th{flex:none}th button{padding:4px 10px 4px 0}
+ tbody{border-top:2px solid var(--ink)}
+ tbody tr{display:grid;grid-template-columns:2.4em repeat(4,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);padding-block:4px 8px}
+ tr:target,tr.on{background:var(--hit)}
+ td,td:first-child{border:0;padding:0;text-align:left;width:auto}
+ td:nth-child(1){grid-row:1/3;align-self:start;padding-top:18px}
+ td:nth-child(2){grid-column:2/4}td:nth-child(3){grid-column:4/6}
+ .nm{--z:52px;gap:6px;font-size:16px}.sc{gap:6px}.sc b{width:2.6em}.tr{min-width:0}
+ td[data-l]{font-size:14px}td[data-l]::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px;line-height:1.3}
+}
+@media(prefers-reduced-motion:no-preference){#crowd a{transition:transform .12s}}
+</style></head><body>
+<header><div class="in"><h1>206 ADV OU Pokemon, from Dugtrio to Shedinja</h1>
+<p>Win-rate points gained or lost against a good alternative in the same slot, from a bot’s own games.</p>
+<div id="crowd"></div></div>
+<div class="ground"><div class="in"><div id="axis"></div></div></div></header>
+<main class="in">
+<div class="bar"><input id="q" type="search" placeholder="Find a Pokemon" aria-label="Find a Pokemon">
+<div class="seg" role="group" aria-label="Human use"><button id="f-all" aria-pressed="true">All</button><button id="f-common" aria-pressed="false">1% use or more</button><button id="f-rare" aria-pressed="false">Under 1%</button></div>
+<span id="n" aria-live="polite"></span></div>
+<table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+<footer>Scores are good to about 1 point, or 2 for Pokemon under 1% human use. Sprites from Smogon.</footer>
+</main>
+<script>{
+// name, score, best teams, typical team, human use %, games; in order of score, which is also the order of the sprite sheet
+const D=[
+["Dugtrio", 4.0, 6.0, 1.1, 20.4, 227489],
+["Zapdos", 3.2, 4.1, 1.6, 26.2, 219364],
+["Blissey", 3.2, 4.9, 1.4, 25.8, 192937],
+["Snorlax", 2.6, 2.5, -0.2, 22.6, 142228],
+["Tyranitar", 2.3, 3.4, -1.4, 54.6, 293861],
+["Gengar", 1.8, 3.2, 0.8, 26.3, 181542],
+["Starmie", 1.8, 2.4, -0.7, 19.7, 129995],
+["Ludicolo", 1.7, 0.5, -1.2, 1.7, 39224],
+["Swampert", 1.6, 2.9, 0.5, 38.0, 260455],
+["Charizard", 1.5, 1.2, -1.6, 8.2, 59125],
+["Skarmory", 1.3, 1.7, -2.1, 34.5, 155459],
+["Breloom", 1.0, 1.5, -0.9, 5.2, 86439],
+["Metagross", 0.7, 0.9, -0.9, 41.4, 206274],
+["Raikou", 0.5, 2.7, -0.1, 6.1, 38636],
+["Jirachi", 0.5, 2.2, -0.1, 15.8, 158916],
+["Aerodactyl", 0.5, 2.0, -1.2, 19.7, 93240],
+["Salamence", 0.3, 0.4, -1.4, 30.5, 155904],
+["Forretress", 0.2, 1.4, -1.7, 8.9, 69928],
+["Regice", 0, 1.9, -1.1, 3.7, 45491],
+["Dragonite", 0, 0.3, -1.6, 1.1, 14393],
+["Flygon", -0.1, 0.7, -2.3, 6.8, 12541],
+["Claydol", -0.2, 1.0, -2.2, 16.1, 67403],
+["Venusaur", -0.2, -0.8, -4.2, 1.5, 24581],
+["Gyarados", -0.3, 0.2, -2.2, 6.6, 11648],
+["Milotic", -0.5, 0.4, -1.1, 4.6, 14080],
+["Suicune", -0.5, 1.2, -1.5, 22.4, 144276],
+["Heracross", -0.8, -0.4, -3.0, 8.9, 42481],
+["Miltank", -0.8, -1.4, -3.2, 0.1, 7792],
+["Jynx", -0.9, -0.7, -3.6, 1.9, 36205],
+["Kingdra", -1.0, 0.1, -3.0, 3.1, 10514],
+["Magneton", -1.4, -0.5, -3.7, 19.9, 61129],
+["Poliwrath", -1.4, -2.9, -5.0, 0.4, 7125],
+["Moltres", -1.4, 0.3, -1.8, 4.7, 11312],
+["Celebi", -1.4, 0.8, -1.5, 25.7, 71297],
+["Vaporeon", -1.7, -2.1, -4.0, 3.0, 11579],
+["Regirock", -1.8, -0.5, -2.8, 2.6, 8001],
+["Registeel", -2.0, -0.3, -2.7, 6.0, 7883],
+["Dusclops", -2.0, -1.9, -5.2, 1.3, 13007],
+["Cloyster", -2.3, -1.6, -4.6, 3.2, 10171],
+["Glalie", -2.4, -1.8, -4.5, 0.9, 9012],
+["Marowak", -2.4, -2.2, -4.6, 1.5, 7222],
+["Machamp", -2.5, -1.9, -4.0, 1.8, 6589],
+["Porygon2", -2.6, -1.5, -4.5, 2.3, 9280],
+["Medicham", -2.6, -2.2, -3.9, 5.9, 8401],
+["Exeggutor", -2.7, -1.7, -4.3, 0.7, 4856],
+["Donphan", -2.7, -1.8, -4.3, 1.1, 2868],
+["Lapras", -2.8, -2.6, -4.9, 0.1, 4210],
+["Weezing", -2.8, -1.3, -4.2, 1.0, 9735],
+["Jolteon", -2.8, 0.3, -2.1, 9.2, 9862],
+["Lunatone", -3.0, -3.7, -6.3, 0.2, 1175],
+["Steelix", -3.1, -1.6, -4.9, 1.2, 9012],
+["Chansey", -3.1, -3.4, -5.8, 0, 1238],
+["Slaking", -3.3, -3.1, -5.4, 1.0, 4201],
+["Politoed", -3.5, -2.4, -4.6, 0, 9752],
+["Blastoise", -3.5, -2.0, -4.4, 0, 2179],
+["Wailord", -3.7, -2.8, -5.6, 0.1, 2718],
+["Tauros", -3.8, -3.0, -5.7, 0.2, 3247],
+["Misdreavus", -4.0, -3.6, -6.5, 0.8, 3882],
+["Golduck", -4.0, -3.3, -5.9, 0.2, 1095],
+["Lanturn", -4.2, -2.8, -5.4, 0.1, 1542],
+["Sceptile", -4.2, -2.6, -4.8, 1.1, 3432],
+["Articuno", -4.4, -2.5, -4.7, 0.6, 5442],
+["Quagsire", -4.4, -2.2, -4.6, 0.3, 2564],
+["Hariyama", -4.4, -2.5, -4.6, 3.0, 4917],
+["Electabuzz", -4.5, -2.9, -5.0, 0, 1031],
+["Pinsir", -4.6, -3.4, -5.4, 0, 679],
+["Scizor", -4.7, -2.9, -5.2, 0.9, 2787],
+["Houndoom", -4.8, -3.7, -6.1, 2.2, 4315],
+["Smeargle", -4.8, -4.0, -7.2, 3.1, 4584],
+["Nidoking", -4.8, -2.6, -4.7, 0, 1073],
+["Camerupt", -4.8, -3.5, -5.7, 0.8, 2620],
+["Nidoqueen", -4.8, -2.4, -4.9, 0, 1059],
+["Kangaskhan", -5.0, -1.6, -3.8, 0, 571],
+["Whiscash", -5.1, -1.6, -4.2, 0, 252],
+["Walrein", -5.1, -3.2, -5.7, 0, 1244],
+["Blaziken", -5.1, -3.2, -6.0, 1.2, 3136],
+["Alakazam", -5.3, -2.8, -5.6, 1.2, 2841],
+["Ampharos", -5.3, -3.4, -6.2, 0.1, 1257],
+["Qwilfish", -5.5, -4.2, -7.1, 0.2, 1134],
+["Piloswine", -5.5, -3.1, -6.4, 0, 404],
+["Sudowoodo", -5.6, -3.8, -7.0, 0, 248],
+["Slowbro", -5.7, -3.7, -6.5, 0.1, 1155],
+["Arcanine", -5.7, -3.3, -6.0, 0.4, 1660],
+["Rhydon", -5.8, -4.8, -7.7, 0.5, 1843],
+["Meganium", -5.9, -3.8, -5.8, 0, 569],
+["Raichu", -6.0, -3.1, -5.3, 0, 1149],
+["Ursaring", -6.0, -4.5, -7.3, 0.3, 1122],
+["Solrock", -6.0, -5.5, -8.4, 0.1, 983],
+["Typhlosion", -6.0, -4.7, -7.1, 0, 884],
+["Armaldo", -6.1, -5.1, -7.8, 0.6, 1906],
+["Hitmonlee", -6.2, -4.4, -6.3, 0, 677],
+["Golem", -6.3, -4.7, -7.2, 0, 513],
+["Gligar", -6.3, -4.5, -7.0, 0.1, 806],
+["Magmar", -6.4, -5.1, -7.8, 0, 379],
+["Haunter", -6.4, -4.1, -6.9, 0.1, 516],
+["Hitmontop", -6.5, -4.6, -7.1, 0.1, 853],
+["Feraligatr", -6.5, -3.7, -6.3, 0, 582],
+["Omastar", -6.6, -4.2, -7.8, 0.2, 1198],
+["Slowking", -6.6, -4.1, -6.9, 0, 419],
+["Electrode", -6.6, -4.1, -6.9, 0, 1436],
+["Azumarill", -6.7, -4.4, -6.7, 0, 500],
+["Muk", -6.8, -3.4, -7.0, 0, 587],
+["Minun", -6.8, -5.0, -7.7, 0, 248],
+["Manectric", -6.9, -5.1, -8.1, 0, 297],
+["Hypno", -6.9, -4.3, -7.1, 0, 1046],
+["Hitmonchan", -6.9, -4.0, -6.2, 0, 224],
+["Sharpedo", -7.1, -4.8, -8.0, 0, 372],
+["Stantler", -7.1, -5.6, -8.6, 0.1, 685],
+["Entei", -7.2, -5.4, -8.4, 0.2, 1379],
+["Dewgong", -7.3, -5.7, -8.5, 0, 285],
+["Granbull", -7.3, -4.8, -7.8, 0, 683],
+["Dodrio", -7.4, -5.3, -8.3, 0.3, 1429],
+["Plusle", -7.4, -4.9, -7.7, 0, 172],
+["Vileplume", -7.5, -5.2, -7.6, 0, 656],
+["Gardevoir", -7.5, -3.1, -5.9, 0.2, 1544],
+["Pikachu", -7.5, -6.0, -8.8, 0, 681],
+["Ninetales", -7.6, -5.2, -8.1, 0, 514],
+["Mantine", -7.6, -5.6, -8.5, 0.1, 787],
+["Bellossom", -7.7, -5.4, -8.0, 0, 215],
+["Tentacruel", -7.7, -5.5, -8.4, 0.2, 936],
+["Primeape", -7.8, -5.8, -8.6, 0, 506],
+["Togetic", -7.9, -4.8, -7.3, 0, 285],
+["Swalot", -7.9, -5.1, -8.7, 0, 173],
+["Absol", -8.0, -3.1, -6.1, 0, 339],
+["Corsola", -8.0, -4.2, -8.5, 0, 239],
+["Torkoal", -8.1, -5.6, -8.9, 0, 457],
+["Banette", -8.2, -5.6, -8.6, 0.2, 1168],
+["Umbreon", -8.2, -5.8, -8.6, 1.7, 2391],
+["Crawdaunt", -8.2, -5.1, -8.4, 0, 286],
+["Jumpluff", -8.3, -6.7, -9.6, 0.1, 1005],
+["Octillery", -8.3, -5.7, -8.9, 0, 393],
+["Huntail", -8.4, -6.1, -8.9, 0, 234],
+["Seaking", -8.5, -5.8, -8.5, 0, 210],
+["Nosepass", -8.6, -4.6, -7.5, 0, 311],
+["Roselia", -8.6, -6.0, -8.9, 0, 1200],
+["Gorebyss", -8.8, -6.1, -8.9, 0, 1047],
+["Clefable", -8.8, -6.1, -9.0, 0, 558],
+["Illumise", -8.8, -5.7, -8.1, 0, 372],
+["Chimecho", -8.8, -4.6, -7.5, 0, 178],
+["Swellow", -8.9, -6.3, -8.6, 0, 753],
+["Kabutops", -9.1, -6.4, -9.5, 0, 1103],
+["Cradily", -9.2, -6.3, -9.2, 0.1, 856],
+["Sneasel", -9.2, -6.1, -9.2, 0, 208],
+["Tangela", -9.3, -6.4, -9.3, 0, 128],
+["Relicanth", -9.3, -5.9, -9.1, 0, 193],
+["Grumpig", -9.3, -5.9, -9.3, 0, 313],
+["Linoone", -9.3, -6.5, -10.2, 0.1, 1261],
+["Wigglytuff", -9.4, -6.5, -9.5, 0, 157],
+["Scyther", -9.4, -6.5, -9.9, 0, 545],
+["Rapidash", -9.4, -6.4, -9.2, 0, 326],
+["Aggron", -9.5, -6.2, -9.4, 0, 940],
+["Espeon", -9.5, -7.1, -10.6, 0, 1070],
+["Kecleon", -9.5, -5.7, -9.0, 0.1, 455],
+["Parasect", -9.5, -7.1, -10.0, 0, 198],
+["Duskull", -9.5, -6.5, -9.6, 0, 409],
+["Masquerain", -9.7, -5.3, -8.1, 0, 203],
+["Kingler", -9.7, -5.4, -8.8, 0, 433],
+["Arbok", -9.7, -6.4, -10.1, 0, 207],
+["Delibird", -9.7, -5.7, -8.5, 0, 206],
+["Ninjask", -9.7, -7.1, -10.4, 0.1, 1422],
+["Volbeat", -9.8, -7.0, -10.3, 0.2, 499],
+["Clamperl", -9.8, -7.0, -9.8, 0.2, 656],
+["Shiftry", -9.9, -6.0, -8.7, 0.1, 812],
+["Flareon", -10.0, -7.6, -10.7, 0, 557],
+["Magcargo", -10.1, -6.5, -10.2, 0, 348],
+["Pelipper", -10.2, -7.5, -10.6, 0, 164],
+["Sunflora", -10.2, -7.3, -10.2, 0, 238],
+["Pidgeot", -10.3, -7.4, -10.9, 0, 315],
+["Zangoose", -10.4, -8.7, -12.3, 0.2, 909],
+["Venomoth", -10.4, -6.6, -10.2, 0, 545],
+["Tropius", -10.5, -6.8, -9.8, 0, 172],
+["Delcatty", -10.6, -7.0, -10.9, 0, 243],
+["Luvdisc", -10.6, -6.8, -10.6, 0, 196],
+["Persian", -10.6, -7.8, -11.4, 0, 195],
+["Girafarig", -10.7, -7.7, -11.1, 0, 249],
+["Pupitar", -10.7, -8.6, -11.4, 0, 333],
+["Shuckle", -10.7, -4.3, -7.5, 0, 364],
+["Fearow", -10.7, -7.7, -11.5, 0, 176],
+["Mightyena", -10.8, -6.9, -10.1, 0, 189],
+["Castform", -11.0, -7.0, -10.5, 0, 205],
+["Sableye", -11.1, -7.6, -11.6, 0.4, 1681],
+["Victreebel", -11.1, -8.6, -12.0, 0.2, 335],
+["Dunsparce", -11.1, -7.1, -10.7, 0, 401],
+["Yanma", -11.2, -8.1, -11.3, 0, 214],
+["Xatu", -11.2, -7.1, -10.6, 0, 368],
+["Seviper", -11.2, -7.2, -10.7, 0, 234],
+["Crobat", -11.3, -8.1, -11.7, 0.2, 881],
+["Altaria", -11.3, -8.3, -11.8, 0, 445],
+["Raticate", -11.4, -8.0, -11.4, 0, 438],
+["Ariados", -11.4, -6.9, -10.2, 0, 247],
+["Beautifly", -11.5, -7.7, -11.1, 0, 225],
+["Trapinch", -11.5, -8.5, -11.8, 0, 479],
+["Beedrill", -11.5, -8.4, -12.1, 0, 192],
+["Dustox", -11.6, -8.0, -11.6, 0, 193],
+["Mawile", -11.7, -8.4, -11.8, 0, 675],
+["Murkrow", -11.8, -7.9, -11.7, 0, 364],
+["Spinda", -11.9, -7.9, -11.1, 0, 156],
+["Furret", -11.9, -8.3, -12.1, 0, 271],
+["Butterfree", -11.9, -9.1, -12.6, 0, 665],
+["Farfetch’d", -12.1, -9.2, -12.8, 0, 210],
+["Aipom", -12.4, -8.9, -12.6, 0, 215],
+["Ledian", -12.6, -8.6, -12.2, 0, 235],
+["Noctowl", -12.7, -9.1, -11.9, 0, 221],
+["Lickitung", -12.8, -10.1, -13.5, 0, 241],
+["Rattata", -13.4, -9.8, -13.9, 0, 237],
+["Shedinja", -13.7, -9.3, -14.0, 0.1, 1408]
+].map((r,i)=>({i,n:r[0],id:r[0].toLowerCase().replace(/[^a-z0-9]/g,''),s:r[1],b:r[2],t:r[3],u:r[4],g:r[5]}));
+const $=i=>document.getElementById(i),LO=-14,HI=4.4,pos=v=>100*(v-LO)/(HI-LO);
+const f=v=>v===0?'0.0':(v>0?'+':'−')+Math.abs(v).toFixed(1),use=u=>u<.1?'<0.1%':u<10?u.toFixed(1)+'%':Math.round(u)+'%';
+const sp=(d,z)=>`<i class="sp" style="--x:${d.i%16};--y:${d.i>>4}${z?`;--z:${z}px`:''}"></i>`;
+const cols=[['i','#'],['n','Pokemon'],['s','Score'],['b','Best teammates'],['t','Typical team'],['u','Human use'],['g','Games']];
+let key='i',dir=1,part='all';
+const row=d=>`<tr id="${d.id}"><td>${d.i+1}</td><td><div class="nm">${sp(d)}${d.n}</div></td><td><div class="sc"><b>${f(d.s)}</b><div class="tr" style="--o:${pos(0)}%"><i style="left:${pos(Math.min(0,d.s))}%;width:${Math.abs(pos(d.s)-pos(0))}%;background:var(--${d.s<0?'down':'up'})"></i></div></div></td><td data-l="Best">${f(d.b)}</td><td data-l="Typical">${f(d.t)}</td><td data-l="Use">${use(d.u)}</td><td data-l="Games">${d.g.toLocaleString('en-US')}</td></tr>`;
+const table=()=>{
+ const q=$('q').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const L=D.filter(d=>d.id.includes(q)&&(part==='all'||(part==='common')===(d.u>=1))).sort((a,b)=>dir*(key==='n'?a.n.localeCompare(b.n):a[key]-b[key])||a.i-b.i);
+ $('head').innerHTML=cols.map(([k,l])=>{const on=k===key||(k==='s'&&key==='i');return `<th${on&&k!=='i'?` aria-sort="${(key==='i'?-dir:dir)>0?'ascending':'descending'}"`:''}><button id="h-${k}" data-k="${k}">${l}</button></th>`}).join('');
+ $('rows').innerHTML=L.map(row).join('')||'<tr><td colspan="7" class="none">No Pokemon by that name here.</td></tr>';
+ $('n').textContent=L.length<D.length?`${L.length} Pokemon`:'';
+};
+const crowd=()=>{
+ const W=$('crowd').clientWidth,step=Math.max(17,Math.min(34,W/36)),z=step*1.35,up=step*.98,C=[];
+ const n=Math.floor(W/step);let top=0;
+ const A=D.map(d=>{const c=Math.min(n-1,Math.max(0,Math.round(pos(d.s)/100*W/step-.5)));C[c]=(C[c]||0)+1;top=Math.max(top,C[c]);return{d,c,h:C[c]-1}});
+ const H=top*up+z-up+4;$('crowd').style.height=H+'px';
+ $('crowd').innerHTML=A.reverse().map(({d,c,h})=>`<a href="#${d.id}" aria-label="${d.n} ${f(d.s)}" data-i="${d.i}" style="left:${(c+.5)*step-z/2}px;top:${H-z-h*up}px;width:${z}px;height:${z}px">${sp(d,z)}</a>`).join('')+'<div id="tip" hidden></div>';
+ const T=W<560?[-12,-8,-4,0,4]:[-14,-12,-10,-8,-6,-4,-2,0,2,4];
+ $('axis').innerHTML=T.map(v=>`<span style="left:${v===LO?1.5:pos(v)}%">${v>0?'+':v<0?'−':''}${Math.abs(v)}</span>`).join('');
+};
+const tip=e=>{const a=e.target.closest?.('#crowd a'),t=$('tip');if(!t)return;t.hidden=!a;if(a){const d=D[a.dataset.i],x=a.offsetLeft+a.offsetWidth/2,W=$('crowd').clientWidth;t.textContent=`${d.n} ${f(d.s)}`;t.style.left=Math.max(60,Math.min(W-60,x))+'px';t.style.top=Math.max(0,a.offsetTop-a.offsetHeight*.7-30)+'px'}};
+const go=()=>{const id=location.hash.slice(1),d=D.find(d=>d.id===id);if(!d)return;part='all';$('q').value='';press();table();document.querySelectorAll('tr.on').forEach(r=>r.classList.remove('on'));const r=$(id);r.classList.add('on');r.scrollIntoView({block:'center'})};
+const press=()=>['all','common','rare'].forEach(p=>$('f-'+p).setAttribute('aria-pressed',p===part));
+['all','common','rare'].forEach(p=>$('f-'+p).onclick=()=>{part=p;press();table()});
+$('q').oninput=table;
+$('head').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const same=k===key||(k==='s'&&key==='i');if(k==='s'){if(same)dir=-dir;else{key='i';dir=1}}else if(same)dir=-dir;else{key=k;dir=k==='n'||k==='i'?1:-1}table();$('h-'+k).focus()};
+$('crowd').addEventListener('pointerover',tip);$('crowd').addEventListener('focusin',tip);$('crowd').addEventListener('pointerleave',()=>{$('tip').hidden=true});
+$('crowd').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){e.preventDefault();go()}});
+addEventListener('hashchange',go);
+table();crowd();let w=0;const ro=new ResizeObserver(()=>{const c=$('crowd').clientWidth;if(c!==w){w=c;crowd()}});ro.observe($('crowd'));go();
+}</script></body></html>
